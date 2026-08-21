@@ -34,7 +34,7 @@ export const accessRequestSchema = z.object({
   requestedUserIds:z.array(z.string().min(1)).min(1),
   accessDuration:z.enum(["30_DAYS","90_DAYS","6_MONTHS","1_YEAR","PERMANENT"]),
   businessJustification:z.string().trim().min(30).max(250),
-  permission:z.literal("SELECT")
+  permission:z.enum(["BROWSE","READ","WRITE","MANAGE"])
 });
 export type AccessRequest = z.infer<typeof accessRequestSchema>;
 

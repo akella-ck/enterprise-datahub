@@ -24,6 +24,15 @@ Set `NEXT_PUBLIC_DEMO_MODE=true` to make demo intent explicit. Demo mode is the 
 
 Favorites persist in browser storage. All other integrations are deterministic mock services for a safe, repeatable demo.
 
+The request drawer supports four governed access levels mapped to Unity Catalog privileges:
+
+- **Browse schema:** `USE CATALOG`, `USE SCHEMA`
+- **Read data:** browse privileges plus `SELECT`
+- **Write data:** read privileges plus `MODIFY`
+- **Manage objects:** `CREATE TABLE`, `SELECT`, and `MODIFY` in addition to catalog/schema use
+
+Write and manage requests are treated as elevated access and add Platform Admin approval and stronger provisioning verification.
+
 ## Architecture
 
 ```text
