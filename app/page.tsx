@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Image from "next/image";
 import { datasets, domains, products, requests as initialRequests, type Dataset } from "./data";
 
 const icons: Record<string,string> = {search:"⌕",discover:"◇",products:"▦",browse:"▤",my:"◉",favorites:"♡",requests:"◷",admin:"⌘",bell:"♢",help:"?",close:"×",back:"←",check:"✓",plus:"+",database:"▱",spark:"✦",lineage:"⑂"};
@@ -9,7 +10,7 @@ function Badge({children, tone="slate"}:{children:React.ReactNode;tone?:string})
 function Icon({name}:{name:string}) { return <span className="icon" aria-hidden>{icons[name] ?? "•"}</span> }
 
 export default function DataHub() {
-  const [view,setView] = useState<"discover"|"products"|"browse"|"favorites"|"requests"|"admin">("discover");
+  const [view,setView] = useState<"landing"|"discover"|"products"|"browse"|"favorites"|"requests"|"admin">("landing");
   const [selected,setSelected] = useState<Dataset|null>(null);
   const [query,setQuery] = useState("");
   const [searched,setSearched] = useState(false);
@@ -38,9 +39,11 @@ export default function DataHub() {
     setSubmitted(true);
   }
 
+  if(view==="landing") return <Landing onEnter={()=>setView("discover")}/>;
+
   return <div className="app-shell">
     <aside className="sidebar">
-      <button className="brand" onClick={()=>{setView("discover");setSelected(null)}}><span className="brand-mark">D</span><span><b>DataHub</b><small>Discover. Understand. Access.</small></span></button>
+      <button className="brand" onClick={()=>{setView("landing");setSelected(null)}}><span className="brand-logo"><Image src="/racetrac-logo.png" alt="RaceTrac" width={94} height={42}/></span><span><b>Enterprise DataHub</b><small>Discover. Understand. Access.</small></span></button>
       <nav>
         <Nav label="Discover" icon="discover" active={view==="discover"&&!selected} onClick={()=>{setView("discover");setSelected(null)}} />
         <Nav label="Data Products" icon="products" active={view==="products"} onClick={()=>{setView("products");setSelected(null)}} />
@@ -65,11 +68,42 @@ export default function DataHub() {
         view==="browse" ? <Browse results={results} query={query} setQuery={setQuery} searched={searched} onSearch={runSearch} domain={domain} setDomain={setDomain} access={access} setAccess={setAccess} onSelect={selectDataset} favorites={favorites} toggleFavorite={toggleFavorite}/> :
         view==="favorites" ? <FavoriteView ids={favorites} onSelect={selectDataset} toggleFavorite={toggleFavorite}/> :
         view==="requests" ? <Requests rows={demoRequests}/> : <Admin/>}
+        <footer className="app-footer">Built by RaceTrac Enterprise Data Team</footer>
       </div>
     </main>
     {requestDataset&&<RequestDrawer dataset={requestDataset} submitted={submitted} onSubmit={submitRequest} onClose={()=>{setRequestDataset(null);setSubmitted(false)}} onView={()=>{setRequestDataset(null);setSubmitted(false);setView("requests");setSelected(null)}}/>}
   </div>
 }
+
+function Landing({onEnter}:{onEnter:()=>void}){
+ const businessSteps=[
+  ["01","Search in business language","Find customer, store, fuel, finance, operations, and workforce data without knowing catalog or table names."],
+  ["02","Understand before you request","Review ownership, definitions, quality, freshness, columns, lineage, and safe synthetic examples."],
+  ["03","Know your current access","See whether access exists, the privileges included, and the enterprise group providing it."],
+  ["04","Request the right level","Choose schema browse, read, write, or manage access. DataHub applies the correct policy automatically."],
+  ["05","Track it through fulfillment","Follow ServiceNow approvals, provisioning, Databricks verification, expiration, and renewal in one place."],
+ ];
+ const technicalSteps=[
+  ["1","Metadata ingestion","Unity Catalog metadata, ownership, tags, classifications, quality signals, and lineage are synchronized through a server-side adapter."],
+  ["2","Identity resolution","Enterprise SSO identifies the user; directory and group lookups explain effective access and request-for-others eligibility."],
+  ["3","Search & discovery","A weighted search index maps business terms to products, datasets, columns, governed terms, owners, and technical names."],
+  ["4","Entitlement orchestration","The selected dataset and privilege level resolve to an approved access package, enterprise group, duration policy, and approval route."],
+  ["5","Workflow & provisioning","DataHub creates the normalized ServiceNow request. Approval triggers group-based provisioning—not random individual grants."],
+  ["6","Verification & reconciliation","Actual group membership and Databricks privileges are verified against approved intent; mismatches surface for governance teams."],
+ ];
+ return <main className="landing-page">
+  <header className="landing-nav"><button className="landing-brand" onClick={()=>window.scrollTo({top:0,behavior:"smooth"})}><Image src="/racetrac-logo.png" alt="RaceTrac" width={118} height={52}/><span><b>Enterprise DataHub</b><small>Discover. Understand. Access.</small></span></button><nav><a href="#business">For business</a><a href="#technical">For technical teams</a><a href="#demo">How it works</a><button onClick={onEnter}>Enter DataHub <span>→</span></button></nav></header>
+  <section className="landing-hero"><div className="landing-copy"><span className="landing-eyebrow"><i/> RACETRAC ENTERPRISE DATA</span><h1>Find the right data.<br/><em>Get access without the runaround.</em></h1><p>RaceTrac Enterprise DataHub gives every team one governed place to discover trusted data, understand what it means, and request the exact Databricks access they need.</p><div className="landing-actions"><button className="landing-primary" onClick={onEnter}>Explore the DataHub <span>→</span></button><a href="#demo">See how it works <span>↓</span></a></div><div className="landing-trust"><span><b>38</b> governed datasets</span><i/><span><b>7</b> data products</span><i/><span><b>21</b> certified assets</span><i/><span><b>100%</b> synthetic previews</span></div></div><div className="landing-console"><div className="console-top"><span className="console-logo">RT</span><div><b>Search enterprise data</b><small>Business language in. Trusted data out.</small></div><span className="live-pill"><i/> LIVE DEMO</span></div><div className="console-search"><Icon name="search"/><span>customer churn</span><kbd>↵</kbd></div><div className="console-result"><div><span className="result-icon"><Icon name="database"/></span><div><Badge tone="green"><Icon name="check"/> Certified</Badge><h3>Customer Churn Features</h3><p>Customer-level features curated for churn analysis and retention modeling.</p><code>enterprise_customer.gold.customer_churn_features</code></div></div><div className="console-signals"><span><small>QUALITY</small><b>98%</b></span><span><small>FRESHNESS</small><b>Healthy</b></span><span><small>ACCESS</small><b className="has-access">✓ You have access</b></span></div></div><div className="console-access"><span>✓</span><div><small>EFFECTIVE ACCESS</small><b>SELECT via enterprise group</b><code>GRP-CUSTOMER-ANALYTICS-READ</code></div></div></div></section>
+  <section className="landing-promise"><span>One experience across</span>{["Unity Catalog","Databricks","Enterprise Identity","ServiceNow","Provisioning","Reconciliation"].map(x=><b key={x}>{x}</b>)}</section>
+  <section className="audience-section" id="business"><div className="audience-intro"><span className="section-number">01 / BUSINESS USERS</span><h2>Data access should feel simple—even when governance isn’t.</h2><p>Employees stay focused on the business outcome. DataHub handles catalogs, owners, groups, forms, and policies behind the scenes.</p><button onClick={onEnter}>Start a business-user demo →</button></div><div className="business-journey">{businessSteps.map((s,i)=><div className="journey-step" key={s[0]}><span>{s[0]}</span><div><h3>{s[1]}</h3><p>{s[2]}</p></div>{i<businessSteps.length-1&&<i/>}</div>)}</div></section>
+  <section className="technical-section" id="technical"><div className="technical-heading"><span className="section-number light">02 / TECHNICAL TEAMS</span><h2>Clear system boundaries.<br/>Governed all the way through.</h2><p>DataHub is an orchestration and experience layer. It does not replace the systems that own metadata, identity, workflow, or access.</p></div><div className="architecture-flow" id="demo"><FlowNode title="Unity Catalog" sub="Metadata · tags · lineage" tone="red"/><FlowArrow/><FlowNode title="RaceTrac DataHub" sub="Search · policy · access UX" tone="blue" featured/><FlowArrow/><FlowNode title="ServiceNow" sub="REQ · approvals · audit" tone="amber"/><FlowArrow/><FlowNode title="Enterprise Group" sub="Entitlement provisioning" tone="violet"/><FlowArrow/><FlowNode title="Databricks" sub="Verified privileges" tone="green"/></div><div className="technical-grid">{technicalSteps.map(s=><div key={s[0]}><span>{s[0]}</span><h3>{s[1]}</h3><p>{s[2]}</p></div>)}</div><div className="reconcile-callout"><div><span className="pulse-ring">↻</span><div><small>CONTINUOUS GOVERNANCE</small><h3>Approval is not the finish line.</h3></div></div><p>DataHub reconciles approved intent with actual access so fulfilled tickets, enterprise group membership, and Databricks privileges remain aligned.</p></div></section>
+  <section className="demo-cta"><span className="section-number">03 / EXPLORE THE DEMO</span><h2>See the whole journey in action.</h2><p>Search for customer churn to see existing access, or payment transactions to submit a governed multi-user request.</p><div><button className="landing-primary" onClick={onEnter}>Launch RaceTrac Enterprise DataHub <span>→</span></button><span>No credentials required · Synthetic data only</span></div></section>
+  <footer className="landing-footer"><div className="footer-brand"><Image src="/racetrac-logo.png" alt="RaceTrac" width={96} height={42}/><span>Enterprise DataHub</span></div><p>Discover. Understand. Access.</p><b>Built by RaceTrac Enterprise Data Team</b></footer>
+ </main>
+}
+
+function FlowNode({title,sub,tone,featured}:{title:string;sub:string;tone:string;featured?:boolean}){return <div className={`flow-node ${tone} ${featured?"featured":""}`}><span>{featured?"◆":"●"}</span><b>{title}</b><small>{sub}</small></div>}
+function FlowArrow(){return <span className="flow-arrow">→</span>}
 
 function score(d:Dataset,q:string){if(!q)return d.certification==="CERTIFIED"?30:0;let s=0;const name=d.friendlyName.toLowerCase();if(name===q)s+=100;else if(name.includes(q))s+=70;if(d.product.toLowerCase().includes(q))s+=90;if(d.domain.toLowerCase().includes(q))s+=25;if(d.description.toLowerCase().includes(q))s+=20;if(d.columns.some(c=>c.name.includes(q)))s+=15;if(d.tags.some(t=>t.includes(q)))s+=15;if(d.certification==="CERTIFIED")s+=30;if(d.certification==="DEPRECATED")s-=50;if(d.quality<85)s-=20;return s}
 function Nav({label,icon,active,count,onClick}:{label:string;icon:string;active?:boolean;count?:number;onClick:()=>void}){return <button className={`nav-item ${active?"active":""}`} onClick={onClick}><Icon name={icon}/><span>{label}</span>{count? <b className="count">{count}</b>:null}</button>}

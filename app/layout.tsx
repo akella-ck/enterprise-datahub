@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "DataHub — Discover. Understand. Access.",
-  description: "Enterprise data discovery, marketplace, and governed Databricks access.",
+  title: "RaceTrac Enterprise DataHub",
+  description: "RaceTrac enterprise data discovery, marketplace, and governed Databricks access.",
   icons: {
     icon: "/favicon.svg",
     shortcut: "/favicon.svg",

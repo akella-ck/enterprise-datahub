@@ -1,8 +1,8 @@
-# DataHub
+# RaceTrac Enterprise DataHub
 
 **Discover. Understand. Access.**
 
-DataHub is a polished enterprise data marketplace and governed access portal for Databricks. It lets employees find business data without knowing catalog or table names, understand trust and ownership, inspect safe synthetic examples, see effective access, and request the correct enterprise entitlement through a ServiceNow-shaped workflow.
+RaceTrac Enterprise DataHub is a polished enterprise data marketplace and governed access portal for Databricks. It lets employees find business data without knowing catalog or table names, understand trust and ownership, inspect safe synthetic examples, see effective access, and request the correct enterprise entitlement through a ServiceNow-shaped workflow.
 
 The demo is fully local and requires no Databricks, Unity Catalog, identity, or ServiceNow credentials.
 
