@@ -23,18 +23,18 @@ async function render() {
   );
 }
 
-test("server-renders the RaceTrac Enterprise DataHub landing page", async () => {
+test("server-renders the Enterprise DataHub landing page", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>RaceTrac Enterprise DataHub<\/title>/i);
+  assert.match(html, /<title>Enterprise DataHub<\/title>/i);
   assert.match(html, /Find the right data\./);
   assert.match(html, /Get access without the runaround\./);
   assert.match(html, /For business/);
   assert.match(html, /For technical teams/);
-  assert.match(html, /Built by RaceTrac Enterprise Data Team/);
+  assert.match(html, /Built by Enterprise Data Team/);
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton/i);
 });
 
@@ -46,12 +46,14 @@ test("keeps the demo self-contained and GitHub Pages ready", async () => {
     readFile(new URL("../.github/workflows/deploy-pages.yml", import.meta.url), "utf8"),
   ]);
 
-  assert.match(page, /RaceTrac Enterprise DataHub/);
+  assert.match(page, /Enterprise DataHub/);
   assert.match(page, /Synthetic Data Preview/);
   assert.match(page, /USE CATALOG/);
   assert.match(page, /SELECT/);
   assert.match(page, /MODIFY/);
+  assert.doesNotMatch(page, /racetrac/i);
   assert.match(layout, /NEXT_PUBLIC_BASE_PATH/);
+  assert.doesNotMatch(layout, /racetrac/i);
   assert.match(packageJson, /"build:pages": "next build --webpack"/);
   assert.match(pagesWorkflow, /actions\/deploy-pages@v4/);
   assert.match(pagesWorkflow, /NEXT_PUBLIC_BASE_PATH/);

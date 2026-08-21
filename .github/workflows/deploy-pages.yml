@@ -1,4 +1,4 @@
-name: Deploy RaceTrac Enterprise DataHub to Pages
+name: Deploy Enterprise DataHub to Pages
 
 on:
   push:
